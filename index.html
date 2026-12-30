@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>З Новим 2027 роком!</title>
+<meta name="claude:search" content="Новорічна листівка з привітанням із 2027 роком і колесом фортуни. Натисніть кнопку, і колесо випадково обере: лишитися на теперішній роботі чи піти на стару. Зимова ніч, сніг, яскраве колесо.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#14285a;--snow:#f4f8ff;--red:#c92a47;--green:#13795b;--gold:#ffd166;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--snow);font-family:Nunito,system-ui,sans-serif;text-align:center;min-height:100vh;overflow-x:hidden}
+main{max-width:440px;margin:auto;padding:28px 20px 40px;position:relative}
+h1{font:400 clamp(2.4rem,11vw,3.4rem)/1.15 Lobster,cursive;color:var(--gold);margin:0 0 12px}
+p{line-height:1.6;margin:0 0 24px}
+.box{position:relative;width:min(100%,340px);margin:auto}
+svg{display:block;width:100%;transition:transform 5s cubic-bezier(.15,.7,.1,1)}
+svg text{font:800 13px Nunito,system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.pin{position:absolute;top:-8px;left:50%;margin-left:-16px;border:16px solid transparent;border-top:30px solid var(--snow);border-bottom:0;z-index:1}
+button{margin-top:24px;font:800 1.15rem Nunito,system-ui,sans-serif;background:var(--gold);color:#14285a;border:0;border-radius:40px;padding:14px 36px;cursor:pointer}
+button:disabled{opacity:.6}
+#res{font:400 1.7rem/1.4 Lobster,cursive;min-height:5rem;margin:20px 0 0}
+.f{position:fixed;top:-20px;pointer-events:none;animation:fall linear infinite;opacity:.6}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.f{display:none}svg{transition-duration:.1s}}
+</style>
+</head>
+<body>
+<main>
+<h1>З Новим 2027 роком!</h1>
+<p>Нехай новий рік принесе здоров’я, радість, гідну зарплату й роботу, на яку хочеться йти. 🎄<br>А якщо вагаєшся, спитай колесо фортуни.</p>
+<div class="box">
+<div class="pin"></div>
+<svg id="wheel" viewBox="-102 -102 204 204" role="img" aria-label="Колесо фортуни: лишитися на теперішній роботі або піти на стару"></svg>
+</div>
+<button id="spin">Крутити колесо</button>
+<div id="res" aria-live="polite"></div>
+</main>
+<script>
+const w=document.getElementById('wheel'),b=document.getElementById('spin'),r=document.getElementById('res');
+const pt=(a,d)=>[d*Math.sin(a*Math.PI/180),-d*Math.cos(a*Math.PI/180)];
+let s='';
+for(let i=0;i<2;i++){
+  const [x1,y1]=pt(i*180-90,100),[x2,y2]=pt(i*180+90,100),stay=i===0;
+  s+=`<path d="M0 0L${x1} ${y1}A100 100 0 0 1 ${x2} ${y2}Z" fill="${stay?'#13795b':'#c92a47'}"/>`;
+  const lines=stay?['Лишитися на','теперішній','роботі']:['Піти на','стару','роботу'];
+  s+=`<g transform="rotate(${i*180})">${lines.map((t,k)=>`<text y="${-64+k*17}">${t}</text>`).join('')}</g>`;
+}
+w.innerHTML=s+'<circle r="100" fill="none" stroke="#ffd166" stroke-width="4"/><circle r="16" fill="#ffd166"/>';
+let turn=0;
+b.onclick=()=>{
+  b.disabled=true;r.textContent='';
+  const i=Math.floor(Math.random()*2);
+  const target=360-i*180+(Math.random()*120-60);
+  turn+=1800+((target-turn)%360+360)%360;
+  w.style.transform=`rotate(${turn}deg)`;
+  setTimeout(()=>{
+    r.textContent=i===0?'Лишаємося! Нехай тут чекають нові перемоги ✨':'Повертаємося! Стара робота вже скучила 🎉';
+    b.disabled=false;b.textContent='Крутити ще раз';
+  },matchMedia('(prefers-reduced-motion:reduce)').matches?200:5100);
+};
+for(let i=0;i<30;i++){
+  const f=document.createElement('span');f.className='f';f.textContent='❄';f.setAttribute('aria-hidden','true');
+  f.style.cssText=`left:${Math.random()*98}vw;font-size:${8+Math.random()*14}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s`;
+  document.body.appendChild(f);
+}
+</script>
+</body>
+</html>
